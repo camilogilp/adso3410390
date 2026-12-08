@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173b26">
+  <title>Memory Game · Aventura de plataformas</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="game" aria-label="Juego de memoria de plataformas">
+    <section class="hud" aria-label="Estadísticas de la partida">
+      <div class="stats">
+        <div class="stat"><span class="stat-label">Movimientos</span><span class="stat-value" id="moves">0</span></div>
+        <div class="stat"><span class="stat-label">Parejas</span><span class="stat-value" id="pairs">0 / 8</span></div>
+      </div>
+      <button class="restart" id="restart" type="button">↻ Reiniciar</button>
+    </section>
+    <p class="message" id="message" aria-live="polite">Encuentra las ocho parejas.</p>
+
+    <section class="board-stage" aria-label="Tablero 3D original adaptado a cuatro columnas y cuatro filas">
+      <img class="board-art" id="boardArt" alt="Tablero de césped con marco de madera, ladrillos y tuberías" draggable="false">
+      <div class="slots" id="slots" aria-label="Dieciséis cubos interactivos"></div>
+      <canvas class="statue-stage" id="statueStage" aria-hidden="true"></canvas>
+    </section>
+  </main>
+
+  <section class="overlay" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="modal">
+      <div class="modal-icon" aria-hidden="true">🏆</div>
+      <h2 id="winTitle">¡Ganaste!</h2>
+      <p id="winText">¡Encontraste las ocho parejas!</p>
+      <button class="restart" type="button" data-restart>Jugar otra vez</button>
+    </div>
+  </section>
+  <script src="script.js"></script>
+</body>
+</html>

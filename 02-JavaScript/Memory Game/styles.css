@@ -1,0 +1,545 @@
+:root {
+      --gold: #ffd34f;
+      --ink: #12251d;
+      --board-ratio: 720 / 1456;
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: #10261d; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: max(12px, env(safe-area-inset-top)) 10px max(22px, env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      color: #fff7d5;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 50% 5%, rgba(91, 176, 90, .32), transparent 38%),
+        radial-gradient(ellipse at 50% 100%, rgba(15, 75, 41, .7), transparent 55%),
+        linear-gradient(180deg, #132e43 0%, #123b2c 52%, #091d17 100%);
+      overflow-x: hidden;
+    }
+    button { font: inherit; }
+    .game { width: min(100%, 1000px); display: grid; justify-items: center; gap: 12px; }
+    .hud {
+      width: min(100%, 930px);
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 11px 8px 15px;
+      border: 2px solid rgba(255, 223, 126, .88);
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(22, 65, 43, .97), rgba(10, 37, 29, .97));
+      box-shadow: 0 4px 0 #061b13, 0 9px 18px rgba(0,0,0,.25), inset 0 1px rgba(255,255,255,.18);
+    }
+    .stats { display: flex; gap: clamp(18px, 6vw, 38px); }
+    .stat { display: grid; gap: 0; min-width: 65px; }
+    .stat-label { color: #c6e1b7; font-size: .62rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+    .stat-value { color: #ffe78d; font-size: 1.12rem; line-height: 1.2; font-weight: 1000; text-shadow: 0 2px 0 #744a13; }
+    .restart {
+      border: 2px solid #fff1a7;
+      border-radius: 9px;
+      padding: 8px 12px;
+      color: #4b2b09;
+      background: linear-gradient(#fff09a, #efa92c);
+      box-shadow: 0 3px 0 #92510d;
+      font-size: .78rem;
+      font-weight: 1000;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .restart:active { transform: translateY(2px); box-shadow: 0 1px 0 #92510d; }
+    .message {
+      min-height: 20px;
+      max-width: 95%;
+      margin: 0;
+      color: #f5ffdf;
+      font-size: clamp(.76rem, 2.8vw, .92rem);
+      font-weight: 750;
+      text-align: center;
+      text-shadow: 0 2px 3px #061b12;
+    }
+    /* Esta imagen ES el tablero 3D entregado por el usuario. No se reconstruye con CSS. */
+    .board-stage {
+      position: relative;
+      width: min(100%, 960px);
+      aspect-ratio: var(--board-ratio);
+      isolation: isolate;
+      filter: drop-shadow(0 13px 12px rgba(0,0,0,.45));
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .board-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    /* Cuadrícula 4x4 superpuesta al tablero 3D original, sin alterar su ilustración. */
+    .slots {
+      position: absolute;
+      /* Mantiene las tarjetas dentro de la zona de césped, lejos de muros y adornos. */
+      left: 13%;
+      right: 13%;
+      top: 17%;
+      bottom: 13%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      place-items: center;
+    }
+    .tile {
+      position: relative;
+      width: var(--tile-width, 88%);
+      aspect-ratio: 396 / 420;
+      padding: 0;
+      border: 0;
+      border-radius: 13%;
+      background: transparent;
+      transform: translateY(0);
+      cursor: pointer;
+      opacity: 0;
+      animation: tile-drop .62s cubic-bezier(.18,.85,.25,1.12) var(--delay, 0s) forwards;
+      -webkit-tap-highlight-color: transparent;
+      outline: none;
+      filter: drop-shadow(0 3px 2px rgba(0,0,0,.20));
+    }
+    .tile:focus-visible { outline: 3px solid #fff5a8; outline-offset: 1px; }
+    .cube-front, .reveal-wrap, .burst-shape, .white-flash, .bomb-flare {
+      position: absolute;
+      inset: 0;
+      display: block;
+      pointer-events: none;
+    }
+    /* Cubo original recortado del archivo que compartiste: mismo diseño y textura. */
+    .cube-front { z-index: 4; transform-origin: 50% 55%; }
+    .cube-front img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .reveal-wrap {
+      z-index: 2;
+      overflow: hidden;
+      border: 2px solid #ffe18a;
+      border-radius: 13%;
+      background: #173e47;
+      opacity: 0;
+      transform: scale(.12) rotate(-18deg);
+      clip-path: circle(0% at 50% 50%);
+    }
+    .reveal-art {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+    .reveal-wrap.is-bomb-view {
+      background:
+        radial-gradient(circle at 50% 45%, #fff1a1 0%, #ff9e31 23%, #8a2a11 58%, #241629 100%);
+      border-color: #ffb24f;
+    }
+    .reveal-art.is-bomb-art { object-fit: contain; padding: 3%; }
+    .tile-name {
+      position: absolute;
+      z-index: 2;
+      right: 0; bottom: 0; left: 0;
+      padding: 13% 2% 5%;
+      color: #fff;
+      font-size: clamp(5px, 1.35vw, 9px);
+      line-height: 1.05;
+      font-weight: 1000;
+      letter-spacing: .015em;
+      text-align: center;
+      text-shadow: 0 1px 3px #000, 0 0 4px #000;
+      background: linear-gradient(transparent, rgba(0,0,0,.85));
+      border-radius: 0 0 10% 10%;
+    }
+    /* Revelación explosiva: el cubo salta hacia fuera y el personaje irrumpe desde el centro. */
+    .burst-shape {
+      z-index: 5;
+      inset: -14%;
+      opacity: 0;
+      transform: scale(.08) rotate(-18deg);
+      clip-path: polygon(50% 0%, 59% 28%, 82% 8%, 70% 36%, 100% 50%, 70% 61%, 88% 90%, 59% 72%, 50% 100%, 41% 72%, 12% 91%, 30% 61%, 0% 50%, 30% 39%, 10% 9%, 41% 28%);
+      background: conic-gradient(from 12deg, #fff 0 9deg, #ffdf63 9deg 20deg, #fff9d0 20deg 30deg, #ff9b24 30deg 43deg, #fff 43deg 54deg, #ffd84c 54deg 68deg, #fff 68deg 80deg, #ff9b24 80deg 90deg, #fff 90deg 106deg, #ffcf3c 106deg 120deg, #fff 120deg 135deg, #ff9b24 135deg 150deg, #fff 150deg 165deg, #ffdb51 165deg 180deg, #fff 180deg 198deg, #ff9b24 198deg 213deg, #fff 213deg 228deg, #ffdb51 228deg 245deg, #fff 245deg 260deg, #ff9b24 260deg 276deg, #fff 276deg 294deg, #ffdb51 294deg 312deg, #fff 312deg 330deg, #ff9b24 330deg 346deg, #fff 346deg 360deg);
+      filter: drop-shadow(0 0 5px rgba(255,238,139,.95));
+    }
+    .white-flash {
+      z-index: 6;
+      inset: -8%;
+      opacity: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,1) 0 8%, rgba(255,249,207,.95) 20%, rgba(255,215,87,.6) 38%, transparent 72%);
+      transform: scale(.1);
+    }
+    .tile.is-revealed .cube-front { animation: cube-burst-away .43s cubic-bezier(.2,.8,.25,1) forwards; }
+    .tile.is-revealed .reveal-wrap { animation: character-burst .54s cubic-bezier(.12,.8,.18,1.22) .04s forwards; }
+    .tile.is-revealed .burst-shape { animation: starburst .53s ease-out .02s forwards; }
+    .tile.is-revealed .white-flash { animation: flash-pop .42s ease-out .04s forwards; }
+    .tile.is-matched { cursor: default; filter: drop-shadow(0 0 5px rgba(170,255,113,.85)); }
+    .tile.is-matched .reveal-wrap { border-color: #b8ff8a; box-shadow: 0 0 0 2px rgba(175,255,122,.85), 0 0 12px rgba(175,255,122,.75); }
+    .tile:disabled { cursor: default; }
+    /* Estallido propio de la bomba: destello, onda de choque, chispas y temblor. */
+    .bomb-flare {
+      z-index: 8;
+      inset: -48%;
+      opacity: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 0 7%, #fffbd0 9% 17%, #ffd33c 28%, #ff761d 43%, rgba(255,48,0,.08) 68%, transparent 74%);
+      transform: scale(.05);
+    }
+    /* Secuencia de la bomba: primero se ve el personaje; luego se enciende y estalla. */
+    .tile.is-exploding { z-index: 12; animation: bomb-tile-preblast 1.28s ease-in forwards; }
+    .tile.is-exploding .reveal-wrap { animation: character-burst .40s cubic-bezier(.12,.8,.18,1.22) .03s forwards; }
+    .tile.is-exploding .reveal-art { animation: bomb-ignite .72s cubic-bezier(.2,.75,.2,1) .46s forwards; }
+    .tile.is-exploding .bomb-flare { animation: bomb-boom 1.05s ease-out .78s forwards; }
+    .spark {
+      position: absolute;
+      z-index: 9;
+      left: 50%; top: 50%;
+      width: 7%; height: 7%;
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+      background: radial-gradient(circle, #fff 0 15%, #ffef83 35%, #ff7625 70%, transparent 100%);
+      filter: drop-shadow(0 0 5px #ffb326);
+    }
+    .tile.is-exploding .spark { animation: spark-fly 1.05s ease-out forwards; animation-delay: calc(.78s + var(--i) * 9ms); }
+    body.screen-shake { animation: screen-shake .48s linear; }
+
+    /* Explosión a pantalla amplia, anclada exactamente al cubo que activó la bomba. */
+    #bombBlast {
+      position: fixed;
+      z-index: 95;
+      inset: 0;
+      overflow: hidden;
+      visibility: hidden;
+      pointer-events: none;
+      --blast-x: 50vw;
+      --blast-y: 50vh;
+    }
+    #bombBlast.active { visibility: visible; }
+    .blast-screen-flash {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      background: radial-gradient(circle at var(--blast-x) var(--blast-y), rgba(255,255,238,.98) 0, rgba(255,226,137,.78) 7vmin, rgba(255,104,26,.34) 22vmin, transparent 48vmin);
+      mix-blend-mode: screen;
+    }
+    #bombBlast.active .blast-screen-flash { animation: blast-screen-flash .72s ease-out .48s both; }
+    .blast-origin {
+      position: absolute;
+      left: var(--blast-x);
+      top: var(--blast-y);
+      width: clamp(270px, 72vmin, 690px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      isolation: isolate;
+    }
+    .blast-smoke, .blast-rays, .blast-ring, .blast-fireball, .blast-core {
+      position: absolute;
+      display: block;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .blast-smoke {
+      z-index: 1;
+      inset: 1%;
+      opacity: 0;
+      background:
+        radial-gradient(ellipse at 25% 36%, rgba(42,31,35,.94) 0 12%, transparent 28%),
+        radial-gradient(ellipse at 69% 26%, rgba(67,39,32,.9) 0 13%, transparent 29%),
+        radial-gradient(ellipse at 74% 68%, rgba(40,31,42,.91) 0 15%, transparent 31%),
+        radial-gradient(ellipse at 31% 73%, rgba(88,42,24,.88) 0 13%, transparent 30%),
+        radial-gradient(circle, rgba(255,106,24,.72), transparent 68%);
+      filter: blur(10px);
+    }
+    #bombBlast.active .blast-smoke { animation: blast-smoke 1.48s ease-out .56s both; }
+    .blast-rays {
+      z-index: 2;
+      inset: -14%;
+      opacity: 0;
+      border-radius: 50%;
+      background: repeating-conic-gradient(from 2deg, transparent 0deg 7deg, rgba(255,244,190,.96) 8deg 10deg, rgba(255,142,29,.94) 11deg 13deg, transparent 14deg 20deg);
+      -webkit-mask-image: radial-gradient(circle, #000 0 12%, transparent 72%);
+      mask-image: radial-gradient(circle, #000 0 12%, transparent 72%);
+      filter: drop-shadow(0 0 14px rgba(255,184,51,.9));
+    }
+    #bombBlast.active .blast-rays { animation: blast-rays .94s cubic-bezier(.12,.7,.18,1) .47s both; }
+    .blast-ring {
+      z-index: 3;
+      inset: 20%;
+      opacity: 0;
+      border: clamp(7px, 1.5vmin, 14px) solid rgba(255,246,192,.97);
+      box-shadow: 0 0 22px 8px rgba(255,179,54,.92), inset 0 0 22px 5px rgba(255,111,21,.9);
+    }
+    #bombBlast.active .blast-ring { animation: blast-shockwave 1.15s cubic-bezier(.08,.72,.18,1) .47s both; }
+    .blast-fireball {
+      z-index: 4;
+      inset: 23%;
+      opacity: 0;
+      background: radial-gradient(circle, #fff 0 9%, #fffbd6 15%, #ffe76a 28%, #ff9a24 45%, #f04416 63%, rgba(150,20,8,.12) 79%, transparent 82%);
+      filter: drop-shadow(0 0 24px rgba(255,137,26,.95));
+    }
+    #bombBlast.active .blast-fireball { animation: blast-fireball .98s cubic-bezier(.18,.75,.22,1) .48s both; }
+    .blast-core {
+      z-index: 5;
+      inset: 37%;
+      opacity: 0;
+      background: radial-gradient(circle, #fff 0 27%, #fffbd8 48%, rgba(255,214,90,.75) 67%, transparent 76%);
+      filter: blur(2px) drop-shadow(0 0 26px #fff1a5);
+    }
+    #bombBlast.active .blast-core { animation: blast-core .7s ease-out .52s both; }
+    .blast-particle {
+      position: absolute;
+      z-index: 6;
+      top: 50%;
+      left: 50%;
+      display: block;
+      opacity: 0;
+      border-radius: 3px;
+      background: linear-gradient(145deg, #fffbd3, #ffc233 52%, #e84413);
+      box-shadow: 0 0 9px rgba(255,207,88,.9);
+      transform: translate(-50%, -50%);
+    }
+    #bombBlast.active .blast-particle { animation: blast-debris 1.1s cubic-bezier(.12,.65,.2,1) .5s both; }
+    .overlay {
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background: rgba(6, 12, 18, .84);
+      backdrop-filter: blur(7px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .28s ease, visibility .28s ease;
+    }
+    .overlay.show { opacity: 1; visibility: visible; }
+    .modal {
+      width: min(100%, 360px);
+      padding: 26px 22px 24px;
+      text-align: center;
+      color: #241b15;
+      border: 5px solid #ffe6a0;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #fff8d6, #e9b84e);
+      box-shadow: 0 9px 0 #874a13, 0 20px 55px rgba(0,0,0,.55);
+      transform: translateY(17px) scale(.92);
+      transition: transform .32s cubic-bezier(.2,.8,.2,1);
+    }
+    .overlay.show .modal { transform: translateY(0) scale(1); }
+    .modal-icon { font-size: 3.2rem; line-height: 1; }
+    .modal h2 { margin: 10px 0 7px; font-size: clamp(2rem, 9vw, 2.7rem); line-height: 1; font-weight: 1000; letter-spacing: .035em; text-shadow: 0 2px rgba(255,255,255,.55); }
+    .modal p { margin: 0 0 19px; font-weight: 750; }
+    .modal .restart { padding: 11px 20px; font-size: .94rem; }
+    .game-over .modal { border-color: #ffad55; background: linear-gradient(145deg, #ffe8a8, #e66b34); }
+    .game-over .modal h2 { color: #9b180d; text-shadow: 0 2px #ffd07b, 0 4px #69200c; }
+    .game-over .modal-icon { filter: drop-shadow(0 4px 5px rgba(110,30,0,.35)); }
+    @keyframes tile-drop {
+      0% { opacity: 0; transform: translateY(-150vh) rotate(-13deg) scale(.65); }
+      72% { opacity: 1; transform: translateY(5px) rotate(2deg) scale(1.04); }
+      100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+    }
+    @keyframes cube-burst-away {
+      0% { opacity: 1; transform: scale(1) rotate(0); filter: brightness(1); }
+      28% { opacity: 1; transform: scale(1.18) rotate(5deg); filter: brightness(2.8); }
+      100% { opacity: 0; transform: scale(.12) rotate(-24deg); filter: brightness(4); }
+    }
+    @keyframes character-burst {
+      0% { opacity: 0; clip-path: circle(0% at 50% 50%); transform: scale(.12) rotate(-18deg); }
+      58% { opacity: 1; clip-path: circle(67% at 50% 50%); transform: scale(1.13) rotate(3deg); }
+      100% { opacity: 1; clip-path: circle(78% at 50% 50%); transform: scale(1) rotate(0); }
+    }
+    @keyframes starburst {
+      0% { opacity: 0; transform: scale(.08) rotate(-20deg); }
+      24% { opacity: 1; transform: scale(1.12) rotate(0); }
+      100% { opacity: 0; transform: scale(1.7) rotate(18deg); }
+    }
+    @keyframes flash-pop {
+      0% { opacity: 0; transform: scale(.1); }
+      25% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.75); }
+    }
+    @keyframes bomb-ignite {
+      0% { transform: scale(1); filter: brightness(1); }
+      22% { transform: scale(1.08) rotate(-3deg); filter: brightness(1.65) saturate(1.3); }
+      45% { transform: scale(.93) rotate(3deg); filter: brightness(1.1); }
+      65% { transform: scale(1.22) rotate(-4deg); filter: brightness(2.3); }
+      100% { transform: scale(1.65) rotate(9deg); filter: brightness(3); opacity: 0; }
+    }
+    @keyframes bomb-boom {
+      0% { opacity: 0; transform: scale(.05); }
+      18% { opacity: 1; transform: scale(.8); }
+      58% { opacity: 1; transform: scale(1.45); }
+      100% { opacity: 0; transform: scale(2.7); }
+    }
+    @keyframes bomb-tile-blow {
+      0% { filter: brightness(1); }
+      45% { filter: brightness(2.7); transform: translate(-50%, -50%) scale(1.08); }
+      100% { opacity: 0; filter: brightness(4); transform: translate(-50%, -50%) scale(.15) rotate(24deg); }
+    }
+    @keyframes spark-fly {
+      0% { opacity: 0; transform: rotate(calc(var(--i) * 30deg)) translateY(0) scale(.3); }
+      18% { opacity: 1; }
+      100% { opacity: 0; transform: rotate(calc(var(--i) * 30deg)) translateY(-6.4em) scale(0); }
+    }
+    @keyframes screen-shake {
+      0%,100% { transform: translate(0,0); }
+      15% { transform: translate(-7px,3px); }
+      30% { transform: translate(6px,-4px); }
+      45% { transform: translate(-5px,2px); }
+      60% { transform: translate(4px,3px); }
+      75% { transform: translate(-2px,-2px); }
+    }
+    @keyframes bomb-tile-preblast {
+      0%, 35% { opacity: 1; filter: brightness(1); transform: translate(-50%, -50%) scale(1); }
+      58% { opacity: 1; filter: brightness(2.5); transform: translate(-50%, -50%) scale(1.12) rotate(5deg); }
+      100% { opacity: 0; filter: brightness(3.5); transform: translate(-50%, -50%) scale(.28) rotate(20deg); }
+    }
+    @keyframes blast-screen-flash {
+      0% { opacity: 0; }
+      14% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes blast-smoke {
+      0% { opacity: 0; transform: scale(.12) rotate(-12deg); }
+      22% { opacity: .95; transform: scale(.78) rotate(5deg); }
+      100% { opacity: 0; transform: scale(1.72) rotate(18deg); }
+    }
+    @keyframes blast-rays {
+      0% { opacity: 0; transform: scale(.08) rotate(0); }
+      20% { opacity: 1; transform: scale(.76) rotate(14deg); }
+      100% { opacity: 0; transform: scale(1.72) rotate(42deg); }
+    }
+    @keyframes blast-shockwave {
+      0% { opacity: 0; transform: scale(.08); }
+      14% { opacity: 1; }
+      100% { opacity: 0; transform: scale(2.55); }
+    }
+    @keyframes blast-fireball {
+      0% { opacity: 0; transform: scale(.06); }
+      20% { opacity: 1; transform: scale(.78); }
+      48% { opacity: 1; transform: scale(1.25); }
+      100% { opacity: 0; transform: scale(1.92); filter: brightness(1.8); }
+    }
+    @keyframes blast-core {
+      0% { opacity: 0; transform: scale(.05); }
+      25% { opacity: 1; transform: scale(1.1); }
+      100% { opacity: 0; transform: scale(2.5); }
+    }
+    @keyframes blast-debris {
+      0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--angle)) translateX(0) scale(.25); }
+      16% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -50%) rotate(calc(var(--angle) + 35deg)) translateX(var(--distance)) scale(.08); }
+    }
+
+    @media (max-width: 390px) {
+      body { padding-left: 5px; padding-right: 5px; gap: 4px; }
+      .game { gap: 8px; }
+      .hud { min-height: 49px; padding: 6px 8px 6px 11px; }
+      .stats { gap: 14px; }
+      .stat { min-width: 58px; }
+      .restart { padding: 7px 9px; font-size: .72rem; }
+      .tile { width: var(--tile-width, 88%); }
+      .tile-name { font-size: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
+    /* ================================================================
+       AJUSTE RESPONSIVE DE PANTALLA COMPLETA
+       El tablero es un 50% más ancho sin aumentar su altura útil en
+       pantallas donde el alto limita el tamaño. No requiere scroll.
+       ================================================================ */
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    body {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      padding: max(4px, env(safe-area-inset-top)) 6px max(4px, env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .game {
+      width: min(100%, 1000px);
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(3px, .65dvh, 7px);
+    }
+    .hud {
+      flex: 0 0 auto;
+      width: min(100%, 60dvh, calc(100vw - 12px), 960px);
+      min-height: clamp(36px, 6.8dvh, 54px);
+      padding: clamp(4px, .9dvh, 8px) clamp(7px, 1.4vw, 11px);
+      gap: 8px;
+    }
+    .stats { gap: clamp(10px, 3.2vw, 26px); }
+    .stat { min-width: clamp(48px, 7.5vw, 65px); }
+    .stat-label { font-size: clamp(.48rem, 1.15vh, .62rem); }
+    .stat-value { font-size: clamp(.86rem, 2.1vh, 1.12rem); }
+    .restart {
+      padding: clamp(5px, .9vh, 8px) clamp(8px, 1.4vw, 12px);
+      font-size: clamp(.66rem, 1.35vh, .78rem);
+    }
+    .message {
+      flex: 0 0 auto;
+      min-height: 14px;
+      line-height: 1.1;
+      margin: 0;
+      font-size: clamp(.62rem, 1.55vh, .88rem);
+    }
+    .board-stage {
+      flex: 0 0 auto;
+      /* Respeta la proporción REAL del tablero (720 × 1456):
+         nunca estira horizontalmente sus adornos, muros ni tuberías.
+         El ancho se calcula desde la altura disponible y el ancho del móvil. */
+      width: min(42dvh, calc(100vw - 12px), 960px);
+      max-width: 100%;
+      height: auto;
+      aspect-ratio: 720 / 1456;
+      margin: 0;
+    }
+
+    /* En móviles se mantiene un margen seguro frente a los muros laterales. */
+    @media (max-width: 600px) {
+      .slots { left: 12%; right: 12%; }
+    }
+
+    /* En pantallas muy bajas se compacta la cabecera sin esconder el tablero. */
+    @media (max-height: 540px) {
+      body { padding-top: 3px; padding-bottom: 3px; }
+      .game { gap: 2px; }
+      .hud { width: min(60dvh, calc(100vw - 10px), 960px); min-height: 32px; padding: 3px 7px; border-width: 1px; border-radius: 9px; }
+      .stat-label { font-size: .48rem; }
+      .stat-value { font-size: .82rem; }
+      .restart { padding: 3px 7px; font-size: .62rem; }
+      .message { min-height: 11px; font-size: .62rem; }
+      .board-stage { width: min(40dvh, calc(100vw - 10px), 960px); }
+    }
+
+    /* En móvil estrecho, mantener legibles las métricas y el botón. */
+    @media (max-width: 390px) {
+      body { padding-left: 4px; padding-right: 4px; }
+      .hud { width: min(100%, 60dvh, calc(100vw - 8px)); }
+      .stats { gap: 10px; }
+      .stat { min-width: 48px; }
+      .restart { padding-left: 7px; padding-right: 7px; }
+      .tile-name { font-size: 5px; }
+    }
+
+    @media (orientation: landscape) and (max-height: 500px) {
+      .hud { width: min(60dvh, calc(100vw - 10px), 960px); max-width: 460px; }
+      .board-stage { width: min(40dvh, calc(100vw - 10px), 960px); }
+      .message { max-width: 80vw; }
+    }
