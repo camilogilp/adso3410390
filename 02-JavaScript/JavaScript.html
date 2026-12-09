@@ -3,99 +3,190 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JavaScript - ADSO 3410390</title>
-    <link rel="stylesheet" href="../src/css/master.css">
-    <link rel="stylesheet" href="navigation.css">
+    <title>02. JavaScript - ADSO 3410390</title>
+    <link rel="stylesheet" href="../src/css/navigation.css">
     <style>
-        /* Logo controlado para que no se desborde */
-        header img {
-            display: block;
-            width: 170px;
-            height: 170px;
-            margin: 1rem auto;
-            object-fit: contain;
-            border-radius: 50%;
-            border: 4px solid rgba(255, 255, 255, .55);
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
-        /* Menú simple estilo Layout, legible sobre el tema oscuro */
-        header menu {
+        body {
+            background: linear-gradient(2deg, #8370eb, #9005c8);
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100dvh;
+            padding: 1.5rem;
+        }
+
+        main {
+            max-width: 600px;
+            width: 100%;
+            background: rgb(190, 191, 219);
+            backdrop-filter: blur(4px);
+            border-radius: 2rem;
+            padding: 2rem 1.5rem;
+            box-shadow: 0 15px 35px rgb(8, 8, 8);
+            transition: all 0.2s;
+            margin-top: 0;
+        }
+
+        header {
+            text-align: center;
+        }
+
+        header h3 {
+            color: #2d2d44;
+        }
+
+        header h1 {
+            border-bottom: 2px solid rgba(167, 6, 6, 0.2);
+            font-size: 2.8rem;
+            font-weight: 200;
+            padding-bottom: 0.3rem;
+            margin-bottom: 1rem;
+            letter-spacing: 1px;
+        }
+
+        header img {
+            border: 4px solid #dde413;
+            border-radius: 50%;
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            object-position: center;
+            display: inline-block;
+            margin: 0 auto 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* ---- MENÚ EN COLUMNA (FLEX) ---- */
+        menu {
             display: flex;
             flex-direction: column;
-            gap: .35rem;
-            width: min(100%, 520px);
-            margin: 1.5rem auto .5rem;
+            align-items: stretch;
+            gap: 1.2rem;
             padding: 0;
+            margin: 0;
             list-style: none;
         }
 
-        header menu a:is(:link, :visited) {
+        menu a {
+            max-width: 100%;
+            width: 100%;
             display: flex;
-            align-items: baseline;
-            gap: .85rem;
-            padding: .7rem .6rem;
-            color: aliceblue;
+            flex-direction: row;
+            align-items: center;
+            background: rgba(232, 227, 227, 0.7);
+            backdrop-filter: blur(2px);
+            border-radius: 5rem;
+            padding: 0.5rem 0.8rem 0.5rem 0.5rem;
+            color: #171616;
             text-decoration: none;
-            border-bottom: 1px solid rgba(255, 255, 255, .14);
-            border-radius: .35rem;
-            transition: background-color .2s ease, padding-left .2s ease;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-sizing: border-box;
+            cursor: pointer;
         }
 
-        header menu a:hover,
-        header menu a:focus-visible {
-            padding-left: 1rem;
-            background: rgba(255, 255, 255, .07);
-            outline: none;
+        menu a:hover {
+            background-color: #6354e8;
+            transform: scale(1.03) translateX(6px);
+            box-shadow: 0 8px 20px rgb(19, 18, 18);
+            color: #0b0b0b;
+            border-color: #8dddeb;
         }
 
-        header menu a span {
-            flex: 0 0 2.2rem;
-            color: rgba(240, 248, 255, .8);
-            font-size: 1.05rem;
-            font-weight: 700;
-            letter-spacing: .06em;
+        menu a:hover span {
+            background-color: #052feb;
+            color: #060606;
         }
 
-        header menu a aside {
+        menu a:hover small {
+            color: #fff9;
+        }
+
+        menu a span {
+            background-color: #3944e2;
+            color: #ffffff;
+            font-size: 2rem;
+            font-weight: 600;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
             display: flex;
-            min-width: 0;
-            flex-direction: column;
-            align-items: flex-start;
-            margin: 0;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.3s;
         }
 
-        header menu a h3 {
-            margin: 0;
-            color: inherit;
-            font-size: clamp(1rem, 2.2vw, 1.15rem);
-            font-weight: 500;
+        menu a aside {
+            margin-left: 0.8rem;
             text-align: left;
+            flex: 1;
         }
 
-        header menu a small {
-            margin-top: .2rem;
-            color: rgba(240, 248, 255, .6);
-            font-size: .8rem;
+        menu a aside h3 {
+            font-size: 1.4rem;
+            font-weight: 500;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        menu a aside small {
+            font-size: 0.8rem;
+            color: #000000;
             font-weight: 300;
-            line-height: 1.35;
+            transition: color 0.3s;
         }
 
-        @media (max-width: 600px) {
-            header img { width: 145px; height: 145px; }
-            header menu { gap: .25rem; }
-            header menu a:is(:link, :visited) { padding: .6rem .35rem; }
+        /* Deja espacio para la flecha fija cuando la tarjeta ocupa casi todo el ancho */
+        @media (max-width: 760px) {
+            body {
+                padding-top: 4.75rem;
+            }
         }
 
-        /* En pantallas pequeñas la tarjeta ocupa todo el ancho disponible */
-        @media (max-width: 430px) {
-            body { align-items: flex-start; padding: 4.5rem 1rem 1.5rem; }
-            body main { width: 100%; min-width: 0; }
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 2.2rem;
+            }
+
+            header img {
+                width: 160px;
+                height: 160px;
+            }
+
+            menu {
+                gap: 1rem;
+            }
+
+            menu a span {
+                width: 52px;
+                height: 52px;
+                font-size: 1.6rem;
+            }
+
+            menu a aside h3 {
+                font-size: 1.15rem;
+            }
+
+            menu a aside small {
+                font-size: 0.72rem;
+            }
         }
     </style>
 </head>
 <body>
-    <a href="../index.html" class="btn-volver home-button" data-tooltip="Home" aria-label="Home">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8M5.5 9.5V21h13V9.5M9.5 21v-7h5v7" /></svg>
+    <a href="../index.html" class="btn-volver back-button" data-tooltip="Volver al menú principal" aria-label="Volver al menú principal">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
     </a>
 
     <main>
@@ -105,35 +196,59 @@
             <menu aria-label="Temas de JavaScript">
                 <a href="01-eventos.html">
                     <span>01</span>
-                    <aside><h3>Eventos</h3><small>Interactúa con clics y teclado</small></aside>
+                    <aside>
+                        <h3>Eventos</h3>
+                        <small>Interactúa con clics y teclado</small>
+                    </aside>
                 </a>
                 <a href="02-metodos-matematicos.html">
                     <span>02</span>
-                    <aside><h3>Métodos matemáticos</h3><small>Redondeo, potencias y valores aleatorios</small></aside>
+                    <aside>
+                        <h3>Métodos matemáticos</h3>
+                        <small>Redondeo, potencias y valores aleatorios</small>
+                    </aside>
                 </a>
                 <a href="03-arreglos.html">
                     <span>03</span>
-                    <aside><h3>Arreglos</h3><small>Organiza y recorre colecciones</small></aside>
+                    <aside>
+                        <h3>Arreglos</h3>
+                        <small>Organiza y recorre colecciones</small>
+                    </aside>
                 </a>
                 <a href="04-eventos-tiempo.html">
                     <span>04</span>
-                    <aside><h3>Eventos de tiempo</h3><small>Controla acciones por intervalos</small></aside>
+                    <aside>
+                        <h3>Eventos de tiempo</h3>
+                        <small>Controla acciones por intervalos</small>
+                    </aside>
                 </a>
                 <a href="05-local-storage.html">
                     <span>05</span>
-                    <aside><h3>Local Storage</h3><small>Guarda datos en el navegador</small></aside>
+                    <aside>
+                        <h3>Local Storage</h3>
+                        <small>Guarda datos en el navegador</small>
+                    </aside>
                 </a>
                 <a href="06-json.html">
                     <span>06</span>
-                    <aside><h3>JSON</h3><small>Intercambia datos en formato de texto</small></aside>
+                    <aside>
+                        <h3>JSON</h3>
+                        <small>Intercambia datos en formato de texto</small>
+                    </aside>
                 </a>
                 <a href="07-onenterframe.html">
                     <span>07</span>
-                    <aside><h3>onenterframe</h3><small>Ejecuta código en cada fotograma</small></aside>
+                    <aside>
+                        <h3>onenterframe</h3>
+                        <small>Ejecuta código en cada fotograma</small>
+                    </aside>
                 </a>
                 <a href="08-objetos.html">
                     <span>08</span>
-                    <aside><h3>Objetos</h3><small>Modela datos con propiedades y métodos</small></aside>
+                    <aside>
+                        <h3>Objetos</h3>
+                        <small>Modela datos con propiedades y métodos</small>
+                    </aside>
                 </a>
             </menu>
         </header>

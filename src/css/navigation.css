@@ -6,4 +6,5 @@
 .btn-volver:focus-visible{outline:3px solid #111;outline-offset:3px}
 .btn-volver.home-button:hover svg{transform:translateY(-2px)}
 .btn-volver.back-button:hover svg{transform:translateX(-3px)}
+.btn-volver.bottom-left{top:auto;bottom:1rem}
 @media(prefers-reduced-motion:reduce){.btn-volver,.btn-volver svg,.btn-volver::after{transition:none}}
