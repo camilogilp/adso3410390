@@ -7,109 +7,89 @@
     <link rel="stylesheet" href="../src/css/master.css">
     <link rel="stylesheet" href="navigation.css">
     <style>
-        body {
-            position: relative;
-            isolation: isolate;
-            min-height: 100vh;
-            background: #f7ed3b;
-        }
-        body::before {
-            content: "";
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            background: url("imgs/ondas-amarillas.png") center / cover no-repeat;
-        }
-        main {
-            background: rgba(230, 230, 53, 0.989);
-        }
-        header h1 {
-            color: #0c0c0c;
-            border-bottom-color: rgb(11, 11, 11);
-        }
+        /* Logo controlado para que no se desborde */
         header img {
-            border: 4px solid #060606;
+            display: block;
             width: 170px;
             height: 170px;
             margin: 1rem auto;
             object-fit: contain;
             border-radius: 50%;
+            border: 4px solid rgba(255, 255, 255, .55);
         }
 
-        /* Menú de temas: conserva el fondo amarillo y toma el acento de Layout. */
-        header menu.js-menu {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr);
-            gap: .85rem;
+        /* Menú simple estilo Layout, legible sobre el tema oscuro */
+        header menu {
+            display: flex;
+            flex-direction: column;
+            gap: .35rem;
             width: min(100%, 520px);
             margin: 1.5rem auto .5rem;
             padding: 0;
+            list-style: none;
         }
-        header menu.js-menu a:is(:link, :visited) {
-            box-sizing: border-box;
+
+        header menu a:is(:link, :visited) {
             display: flex;
-            align-items: center;
+            align-items: baseline;
             gap: .85rem;
-            width: 100%;
-            min-height: 88px;
-            padding: .8rem 1rem;
-            color: #fffc;
+            padding: .7rem .6rem;
+            color: aliceblue;
             text-decoration: none;
-            background: rgb(31, 31, 41);
-            border: 1px solid rgba(0, 0, 139, .22);
-            border-radius: 1rem;
-            box-shadow: 0 5px 12px rgba(0, 0, 0, .14);
-            transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease;
+            border-bottom: 1px solid rgba(255, 255, 255, .14);
+            border-radius: .35rem;
+            transition: background-color .2s ease, padding-left .2s ease;
         }
-        header menu.js-menu a:hover {
-            color: #fff;
-            background: darkblue;
-            transform: translateY(-3px);
-            box-shadow: 0 9px 18px rgba(0, 0, 60, .25);
+
+        header menu a:hover,
+        header menu a:focus-visible {
+            padding-left: 1rem;
+            background: rgba(255, 255, 255, .07);
+            outline: none;
         }
-        header menu.js-menu a:focus-visible {
-            outline: 3px solid #111;
-            outline-offset: 3px;
-        }
-        header menu.js-menu a span {
-            display: grid;
-            flex: 0 0 54px;
-            width: 54px;
-            height: 54px;
-            place-items: center;
-            color: #fff;
-            background: darkblue;
-            border-radius: 50%;
-            font-size: 1.2rem;
+
+        header menu a span {
+            flex: 0 0 2.2rem;
+            color: rgba(240, 248, 255, .8);
+            font-size: 1.05rem;
             font-weight: 700;
+            letter-spacing: .06em;
         }
-        header menu.js-menu a:hover span { background: #0009; }
-        header menu.js-menu a aside {
+
+        header menu a aside {
             display: flex;
             min-width: 0;
             flex-direction: column;
             align-items: flex-start;
-            justify-content: center;
             margin: 0;
         }
-        header menu.js-menu a h3 {
+
+        header menu a h3 {
             margin: 0;
             color: inherit;
-            font-size: clamp(.95rem, 2vw, 1.12rem);
+            font-size: clamp(1rem, 2.2vw, 1.15rem);
             font-weight: 500;
             text-align: left;
         }
-        header menu.js-menu a small {
+
+        header menu a small {
             margin-top: .2rem;
-            color: #fffc;
-            font-size: .75rem;
+            color: rgba(240, 248, 255, .6);
+            font-size: .8rem;
             font-weight: 300;
             line-height: 1.35;
         }
+
         @media (max-width: 600px) {
             header img { width: 145px; height: 145px; }
-            header menu.js-menu { gap: .65rem; }
-            header menu.js-menu a:is(:link, :visited) { min-height: 76px; }
+            header menu { gap: .25rem; }
+            header menu a:is(:link, :visited) { padding: .6rem .35rem; }
+        }
+
+        /* En pantallas pequeñas la tarjeta ocupa todo el ancho disponible */
+        @media (max-width: 430px) {
+            body { align-items: flex-start; padding: 4.5rem 1rem 1.5rem; }
+            body main { width: 100%; min-width: 0; }
         }
     </style>
 </head>
@@ -121,11 +101,11 @@
     <main>
         <header>
             <h1><strong>02. JavaScript</strong></h1>
-             <img src="imgs/logo-js.png" alt="JavaScript">
-            <menu class="js-menu" aria-label="Temas de JavaScript">
+            <img src="imgs/logo-js.png" alt="JavaScript">
+            <menu aria-label="Temas de JavaScript">
                 <a href="01-eventos.html">
                     <span>01</span>
-                    <aside><h3>Eventos</h3></aside>
+                    <aside><h3>Eventos</h3><small>Interactúa con clics y teclado</small></aside>
                 </a>
                 <a href="02-metodos-matematicos.html">
                     <span>02</span>
@@ -153,15 +133,10 @@
                 </a>
                 <a href="08-objetos.html">
                     <span>08</span>
-                    <aside><h3>Objetos</h3></aside>
+                    <aside><h3>Objetos</h3><small>Modela datos con propiedades y métodos</small></aside>
                 </a>
             </menu>
         </header>
     </main>
 </body>
 </html>
-
-
-
-
-
