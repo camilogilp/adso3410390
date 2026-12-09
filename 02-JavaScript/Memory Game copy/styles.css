@@ -201,6 +201,10 @@
     .tile.is-revealed { z-index: 10; }
     .tile.is-revealed .burst-shape { animation: starburst .53s ease-out .02s forwards; }
     .tile.is-revealed .white-flash { animation: flash-pop .42s ease-out .04s forwards; }
+    /* Vistazo inicial: muestra las figuras sin la iluminación de la revelación. */
+    .tile.is-peeking .cube-front { animation: none; opacity: 0; }
+    .tile.is-peeking .burst-shape,
+    .tile.is-peeking .white-flash { animation: none; opacity: 0; }
     .tile.is-matched { cursor: default; }
     .tile:disabled { cursor: default; }
     /* Estallido propio de la bomba: destello, onda de choque, chispas y temblor. */

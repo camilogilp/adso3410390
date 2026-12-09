@@ -225,14 +225,14 @@
 
       peekTimers.push(window.setTimeout(() => {
         tiles.forEach(tile => {
-          tile.classList.add('is-revealed');
+          tile.classList.add('is-revealed', 'is-peeking');
           tile.setAttribute('aria-pressed', 'true');
         });
       }, PEEK_START_DELAY));
 
       peekTimers.push(window.setTimeout(() => {
         tiles.forEach(tile => {
-          tile.classList.remove('is-revealed');
+          tile.classList.remove('is-revealed', 'is-peeking');
           tile.setAttribute('aria-pressed', 'false');
           tile.setAttribute('aria-label', 'Cubo oculto');
         });

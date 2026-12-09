@@ -204,6 +204,11 @@
     .tile.is-revealed .reveal-wrap { animation: character-burst .54s cubic-bezier(.12,.8,.18,1.22) .04s forwards; }
     .tile.is-revealed .burst-shape { animation: starburst .53s ease-out .02s forwards; }
     .tile.is-revealed .white-flash { animation: flash-pop .42s ease-out .04s forwards; }
+    /* Vistazo inicial: muestra a los personajes sin la iluminación de la revelación. */
+    .tile.is-peeking .cube-front { animation: none; opacity: 0; }
+    .tile.is-peeking .reveal-wrap { animation: none; opacity: 1; transform: none; clip-path: none; }
+    .tile.is-peeking .burst-shape,
+    .tile.is-peeking .white-flash { animation: none; opacity: 0; }
     .tile.is-matched { cursor: default; filter: drop-shadow(0 0 5px rgba(170,255,113,.85)); }
     .tile.is-matched .reveal-wrap { border-color: #b8ff8a; box-shadow: 0 0 0 2px rgba(175,255,122,.85), 0 0 12px rgba(175,255,122,.75); }
     .tile:disabled { cursor: default; }
