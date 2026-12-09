@@ -58,6 +58,7 @@
     const messageEl = document.getElementById('message');
     const winOverlay = document.getElementById('winOverlay');
     const restartButton = document.getElementById('restart');
+    const gameAudio = document.getElementById('gameAudio');
 
     let firstCard = null;
     let secondCard = null;
@@ -143,6 +144,11 @@
     function revealTile(tile, character) {
       if (locked || gameOver || tile.classList.contains('is-revealed') || tile.classList.contains('is-matched')) return;
 
+      if (gameAudio && gameAudio.paused) {
+        const p = gameAudio.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+
       tile.classList.add('is-revealed');
       tile.setAttribute('aria-pressed', 'true');
       tile.setAttribute('aria-label', character.name);
@@ -172,6 +178,7 @@
           // Bloquea nuevas interacciones mientras termina la animación de pareja.
           gameOver = true;
           locked = true;
+          if (gameAudio) { gameAudio.pause(); gameAudio.currentTime = 0; }
           winTimer = window.setTimeout(showWin, 620);
         }
       } else {
@@ -261,6 +268,7 @@
       updateStats();
       messageEl.textContent = 'Encuentra las ocho parejas.';
       winOverlay.classList.remove('show');
+      if (gameAudio) { gameAudio.pause(); gameAudio.currentTime = 0; }
 
       // 8 personajes x 2 copias = 16 cartas para el tablero 4 x 4.
       const deck = shuffle([...selectedHeroes, ...selectedHeroes]);

@@ -37,6 +37,7 @@ import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js').then(
     const messageEl = document.getElementById('message');
     const winOverlay = document.getElementById('winOverlay');
     const restartButton = document.getElementById('restart');
+    const gameAudio = document.getElementById('gameAudio');
 
     let firstCard = null;
     let secondCard = null;
@@ -392,6 +393,11 @@ import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js').then(
     function revealTile(tile, character) {
       if (locked || gameOver || tile.classList.contains('is-revealed') || tile.classList.contains('is-matched')) return;
 
+      if (gameAudio && gameAudio.paused) {
+        const p = gameAudio.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+
       tile.classList.add('is-revealed');
       showStatue(tile, character);
       tile.setAttribute('aria-pressed', 'true');
@@ -422,6 +428,7 @@ import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js').then(
           // Bloquea nuevas interacciones mientras termina la animación de pareja.
           gameOver = true;
           locked = true;
+          if (gameAudio) { gameAudio.pause(); gameAudio.currentTime = 0; }
           winTimer = window.setTimeout(showWin, 620);
         }
       } else {
@@ -517,6 +524,7 @@ import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js').then(
       updateStats();
       messageEl.textContent = 'Encuentra las ocho parejas.';
       winOverlay.classList.remove('show');
+      if (gameAudio) { gameAudio.pause(); gameAudio.currentTime = 0; }
 
       hideAllStatues();
       // 8 personajes x 2 copias = 16 cartas para el tablero 4 x 4.
