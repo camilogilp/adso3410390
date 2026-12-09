@@ -12,8 +12,7 @@
             align-items: center;
             padding: 5rem 1rem 2rem;
             color: #fff8df;
-            background: radial-gradient(ellipse at 50% 24%, #3b2b10 0%, #7b7872 48%, #090b0d 100%);
-            font-family: 'Poppins', sans-serif;
+            background-color: #deea5c;
         }
         .coin-panel {
             width: min(100%, 720px);
@@ -44,7 +43,8 @@
         .coin {
             position: absolute; left: 50%; top: 59%; width: clamp(142px, 38vw, 184px); aspect-ratio: 1;
             transform: translate(-50%, -50%) rotateY(var(--rest-angle, 0deg));
-            transform-style: preserve-3d; filter: drop-shadow(0 15px 12px rgba(0,0,0,.32)); will-change: transform;
+            transform-style: preserve-3d; will-change: transform;
+            border-radius: 50%; box-shadow: 0 15px 12px rgba(0,0,0,.32);
         }
         .coin.is-tossing { animation: coinFlight var(--duration) cubic-bezier(.18,.72,.22,1) forwards; }
         .coin-depth-layer {
@@ -209,12 +209,12 @@
             document.getElementById('heads-count').textContent = caraCount;
             document.getElementById('tails-count').textContent = selloCount;
             result.innerHTML = outcome === 'cara'
-                ? 'Resultado: <span class="gold">CARA · €</span>'
-                : 'Resultado: <span class="gold">SELLO · £</span>';
+                ? 'Resultado: <span class="gold">CARA </span>'
+                : 'Resultado: <span class="gold">SELLO</span>';
             coin.setAttribute('aria-label', outcome === 'cara'
-                ? 'Moneda de oro mostrando la cara con el símbolo de euro'
+                ? 'Moneda de oro mostrando la cara con el símbolo de pesos'
                 : 'Moneda de oro mostrando el sello con el símbolo de libra');
-            recentResults.unshift(outcome === 'cara' ? 'Cara · €' : 'Sello · £');
+            recentResults.unshift(outcome === 'cara' ? 'Cara' : 'Sello');
             recentResults = recentResults.slice(0, 8);
             renderHistory();
         }
