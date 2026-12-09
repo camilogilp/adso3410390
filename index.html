@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ADSO 3410390</title>
+    <script>
+        /* Abre el submenú de Layout antes del primer pintado si se llega con #layout */
+        if (location.hash === '#layout') {
+            document.documentElement.classList.add('layout-abierto');
+        }
+    </script>
     <style>
         /* ============================================================
            FUENTES Y RESET (NO MODIFICADO)
@@ -14,6 +20,10 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+        }
+
+        html {
+            background-color: #8370eb;
         }
 
         body {
@@ -186,6 +196,44 @@
 
         .seccion.activa {
             display: block;
+            animation: aparecer-seccion 0.35s ease both;
+        }
+
+        /* Evita el parpadeo del menú principal al entrar con #layout */
+        html.layout-abierto #menu-principal {
+            display: none;
+        }
+
+        html.layout-abierto #submenu-layout {
+            display: block;
+        }
+
+        html.layout-abierto #btn-casa {
+            display: flex;
+        }
+
+        @keyframes aparecer-seccion {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .seccion.activa {
+                animation: none;
+            }
+        }
+
+        /* En pantallas pequeñas deja espacio para el botón de casa del submenú */
+        @media (max-width: 760px) {
+            html.layout-abierto body {
+                padding-top: 4.75rem;
+            }
         }
 
         /* ============================================================
@@ -258,7 +306,7 @@
                 <h5>SENA - Regional Caldas</h5>
 
                 <menu>
-                    <a onclick="mostrarSubmenu()">
+                    <a href="#layout" onclick="mostrarSubmenu(); return false;">
                         <span>01</span>
                         <aside>
                             <h3>Layout</h3>
@@ -280,7 +328,7 @@
         <div id="submenu-layout" class="seccion">
             <header>
                 <h1><strong>01. Layout</strong></h1>
-                <img src="https://i.pinimg.com/736x/5d/c5/23/5dc5239aeef50e0be2b334ebf58c99fe.jpg" alt="Layout">
+                <img src="src/imgs/layout.jpg" alt="Layout" width="200" height="200" loading="eager" decoding="async">
 
                 <menu>
                     <a href="01-Layout/wireframe-lofi.html">
@@ -335,23 +383,38 @@
 
     <script>
         /* ============================================================
-           FUNCIONES PARA ALTERNAR ENTRE MENÚS (NO MODIFICADAS)
+           FUNCIONES PARA ALTERNAR ENTRE MENÚS
            ============================================================ */
-        function mostrarSubmenu() {
-            document.getElementById('menu-principal').classList.remove('activa');
-            document.getElementById('submenu-layout').classList.add('activa');
+        function actualizarMenuDesdeHash() {
+            const mostrarLayout = location.hash === '#layout';
+            const principal = document.getElementById('menu-principal');
+            const submenu = document.getElementById('submenu-layout');
+            const btnCasa = document.getElementById('btn-casa');
+            const btnFlecha = document.getElementById('btn-flecha');
 
-            document.getElementById('btn-casa').classList.add('visible');
-            document.getElementById('btn-flecha').classList.remove('visible');
+            principal.classList.toggle('activa', !mostrarLayout);
+            submenu.classList.toggle('activa', mostrarLayout);
+            btnCasa.classList.toggle('visible', mostrarLayout);
+            btnFlecha.classList.remove('visible');
+            document.documentElement.classList.toggle('layout-abierto', mostrarLayout);
+        }
+
+        function mostrarSubmenu() {
+            if (location.hash !== '#layout') {
+                location.hash = 'layout';
+            }
+            actualizarMenuDesdeHash();
         }
 
         function mostrarPrincipal() {
-            document.getElementById('menu-principal').classList.add('activa');
-            document.getElementById('submenu-layout').classList.remove('activa');
-
-            document.getElementById('btn-casa').classList.remove('visible');
-            document.getElementById('btn-flecha').classList.remove('visible');
+            if (location.hash) {
+                location.hash = '';
+            }
+            actualizarMenuDesdeHash();
         }
+
+        window.addEventListener('hashchange', actualizarMenuDesdeHash);
+        actualizarMenuDesdeHash();
     </script>
 </body>
 </html>

@@ -14,6 +14,10 @@
             box-sizing: border-box;
         }
 
+        html {
+            background-color: #8370eb;
+        }
+
         body {
             background: linear-gradient(2deg, #8370eb, #9005c8);
             font-family: 'Poppins', sans-serif;
@@ -34,6 +38,24 @@
             box-shadow: 0 15px 35px rgb(8, 8, 8);
             transition: all 0.2s;
             margin-top: 0;
+            animation: aparecer-tarjeta 0.4s ease both;
+        }
+
+        @keyframes aparecer-tarjeta {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            main {
+                animation: none;
+            }
         }
 
         header {
