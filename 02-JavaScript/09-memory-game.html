@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>09. Memory Game - ADSO 3410390</title>
+    <link rel="stylesheet" href="../src/css/navigation.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            background-color: #8370eb;
+        }
+
+        body {
+            background: linear-gradient(2deg, #8370eb, #9005c8);
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100dvh;
+            padding: 1.5rem;
+        }
+
+        main {
+            max-width: 600px;
+            width: 100%;
+            background: rgb(190, 191, 219);
+            backdrop-filter: blur(4px);
+            border-radius: 2rem;
+            padding: 2rem 1.5rem;
+            box-shadow: 0 15px 35px rgb(8, 8, 8);
+            transition: all 0.2s;
+            margin-top: 0;
+            animation: aparecer-tarjeta 0.4s ease both;
+        }
+
+        @keyframes aparecer-tarjeta {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            main {
+                animation: none;
+            }
+        }
+
+        header {
+            text-align: center;
+        }
+
+        header h1 {
+            border-bottom: 2px solid rgba(167, 6, 6, 0.2);
+            font-size: 2.8rem;
+            font-weight: 200;
+            padding-bottom: 0.3rem;
+            margin-bottom: 1rem;
+            letter-spacing: 1px;
+        }
+
+        header img {
+            border: 4px solid #dde413;
+            border-radius: 50%;
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            object-position: center;
+            display: inline-block;
+            margin: 0 auto 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* ---- MENÚ EN COLUMNA (FLEX) ---- */
+        menu {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 1.2rem;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+
+        menu a {
+            max-width: 100%;
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            background: rgba(232, 227, 227, 0.7);
+            backdrop-filter: blur(2px);
+            border-radius: 5rem;
+            padding: 0.5rem 0.8rem 0.5rem 0.5rem;
+            color: #171616;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-sizing: border-box;
+            cursor: pointer;
+        }
+
+        menu a:hover {
+            background-color: #6354e8;
+            transform: scale(1.03) translateX(6px);
+            box-shadow: 0 8px 20px rgb(19, 18, 18);
+            color: #0b0b0b;
+            border-color: #8dddeb;
+        }
+
+        menu a:hover span {
+            background-color: #052feb;
+            color: #060606;
+        }
+
+        menu a:hover small {
+            color: #fff9;
+        }
+
+        menu a span {
+            background-color: #3944e2;
+            color: #ffffff;
+            font-size: 2rem;
+            font-weight: 600;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.3s;
+        }
+
+        menu a aside {
+            margin-left: 0.8rem;
+            text-align: left;
+            flex: 1;
+        }
+
+        menu a aside h3 {
+            font-size: 1.4rem;
+            font-weight: 500;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        menu a aside small {
+            font-size: 0.8rem;
+            color: #000000;
+            font-weight: 300;
+            transition: color 0.3s;
+        }
+
+        /* Deja espacio para la flecha fija cuando la tarjeta ocupa casi todo el ancho */
+        @media (max-width: 760px) {
+            body {
+                padding-top: 4.75rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 2.2rem;
+            }
+
+            header img {
+                width: 160px;
+                height: 160px;
+            }
+
+            menu {
+                gap: 1rem;
+            }
+
+            menu a span {
+                width: 52px;
+                height: 52px;
+                font-size: 1.6rem;
+            }
+
+            menu a aside h3 {
+                font-size: 1.15rem;
+            }
+
+            menu a aside small {
+                font-size: 0.72rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="JavaScript.html" class="btn-volver back-button" data-tooltip="Volver al menú JavaScript" aria-label="Volver al menú JavaScript">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+    </a>
+
+    <main>
+        <header>
+            <h1><strong>09. Memory Game</strong></h1>
+            <img src="Memory%20Game/Personajes/Mario.png" alt="Memory Game">
+            <menu aria-label="Versiones de Memory Game">
+                <a href="Memory%20Game/index.html">
+                    <span>01</span>
+                    <aside>
+                        <h3>Memory Game</h3>
+                        <small>Encuentra las parejas de personajes</small>
+                    </aside>
+                </a>
+                <a href="Memory%20Game%20copy/index.html">
+                    <span>02</span>
+                    <aside>
+                        <h3>Memory Game 3d</h3>
+                        <small>Versión 3D con escenario y estatuas</small>
+                    </aside>
+                </a>
+            </menu>
+        </header>
+    </main>
+</body>
+</html>
