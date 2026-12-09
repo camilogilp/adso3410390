@@ -458,7 +458,7 @@ import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js').then(
     }
 
     const PEEK_START_DELAY = 1400;
-    const PEEK_HOLD = 1800;
+    const PEEK_HOLD = 3000;
 
     function clearPeekTimers() {
       peekTimers.forEach(timer => window.clearTimeout(timer));

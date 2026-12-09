@@ -206,7 +206,7 @@
     }
 
     const PEEK_START_DELAY = 1400;
-    const PEEK_HOLD = 1800;
+    const PEEK_HOLD = 3000;
 
     function clearPeekTimers() {
       peekTimers.forEach(timer => window.clearTimeout(timer));
