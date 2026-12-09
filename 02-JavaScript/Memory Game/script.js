@@ -68,6 +68,7 @@
     let selectedHeroes = [];
     let gameOver = false;
     let winTimer = null;
+    let peekTimers = [];
 
     boardArt.src = ASSETS.board;
 
@@ -204,7 +205,45 @@
       winOverlay.querySelector('button').focus();
     }
 
+    const PEEK_START_DELAY = 1400;
+    const PEEK_HOLD = 1800;
+
+    function clearPeekTimers() {
+      peekTimers.forEach(timer => window.clearTimeout(timer));
+      peekTimers = [];
+    }
+
+    // Muestra todas las fichas al comenzar la partida para que el jugador
+    // memorice a los personajes antes de que los cubos vuelvan a taparlos.
+    function peekBoard() {
+      clearPeekTimers();
+      const tiles = Array.from(slots.children);
+      if (!tiles.length) return;
+
+      locked = true;
+      messageEl.textContent = '¡Memoriza a los personajes!';
+
+      peekTimers.push(window.setTimeout(() => {
+        tiles.forEach(tile => {
+          tile.classList.add('is-revealed');
+          tile.setAttribute('aria-pressed', 'true');
+        });
+      }, PEEK_START_DELAY));
+
+      peekTimers.push(window.setTimeout(() => {
+        tiles.forEach(tile => {
+          tile.classList.remove('is-revealed');
+          tile.setAttribute('aria-pressed', 'false');
+          tile.setAttribute('aria-label', 'Cubo oculto');
+        });
+        if (!gameOver) locked = false;
+        messageEl.textContent = 'Encuentra las ocho parejas.';
+        peekTimers = [];
+      }, PEEK_START_DELAY + PEEK_HOLD));
+    }
+
     function startGame() {
+      clearPeekTimers();
       // Cancela cualquier temporizador de la ronda anterior para evitar
       // que una carta se cierre o aparezca una victoria después de reiniciar.
       if (pendingTimer !== null) window.clearTimeout(pendingTimer);
@@ -227,6 +266,7 @@
       const deck = shuffle([...selectedHeroes, ...selectedHeroes]);
       slots.replaceChildren();
       deck.forEach((character, index) => slots.appendChild(makeTile(character, index)));
+      peekBoard();
     }
 
     restartButton.addEventListener('click', startGame);
